@@ -1683,3 +1683,262 @@ h4 {
   background: var(--krn-lime-bright);
   color: var(--krn-navy-950);
 }
+
+/* ==========================================================================
+   FULL-SITE MOBILE RESPONSIVENESS POLISH (<= 768px & <= 520px)
+   ========================================================================== */
+html,
+body,
+.site-main {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.krn-marquee {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .site-topline__item {
+    white-space: normal;
+    text-align: center;
+    padding-block: 5px;
+    line-height: 1.35;
+  }
+
+  .site-mobile-nav {
+    max-height: calc(100dvh - 102px);
+    overflow-y: auto;
+  }
+
+  .faq-ledger__item summary {
+    grid-template-columns: 32px minmax(0, 1fr) 24px;
+    gap: 0.55rem;
+    padding: 1.1rem 0;
+  }
+
+  .faq-ledger__question {
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+
+  .faq-ledger__answer {
+    padding: 0 0 1.25rem 0;
+  }
+
+  .blog-editorial-row {
+    padding: 1.25rem;
+  }
+
+  .blog-editorial-row h3 {
+    font-size: 1.18rem;
+  }
+
+  .coverage-base-panel__content {
+    padding: 1.35rem;
+  }
+
+  .coverage-base-panel__head h3 {
+    font-size: 1.5rem;
+  }
+
+  .coverage-matrix__row {
+    padding: 1.1rem 1.15rem;
+  }
+
+  .coverage-matrix__footer {
+    padding: 1rem 1.15rem;
+  }
+
+  .feedback-strip {
+    padding: 1.35rem;
+    gap: 1.1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-container {
+    width: calc(100% - 28px);
+  }
+
+  .site-nav {
+    min-height: 62px;
+  }
+
+  .brand-lockup__logo {
+    height: 40px;
+  }
+
+  .site-mobile-nav__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .krn-hero {
+    min-height: clamp(500px, 76svh, 600px);
+  }
+
+  .krn-hero__container {
+    padding-block: 2rem 2.25rem;
+  }
+
+  .krn-hero__intro {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .krn-hero__title {
+    font-size: clamp(29px, 8.2vw, 38px);
+    line-height: 1.08;
+  }
+
+  .krn-hero__cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 1.4rem;
+  }
+
+  .krn-hero__cta-row [data-slot="button"],
+  .krn-hero__cta-row a.inline-flex {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-about-v2__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .home-about-v2__actions > *,
+  .home-about-v2__actions a {
+    justify-content: center;
+  }
+
+  .home-about-v2__badge {
+    width: calc(100% - 20px);
+    margin: -20px auto 0;
+    padding: 12px 14px;
+  }
+
+  .service-row-card {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .service-row-card__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .service-row-card__title {
+    font-size: 17px;
+  }
+
+  .service-row-card__cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .service-row-card__price {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .service-row-card__whatsapp {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .coverage-base-panel__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .coverage-base-panel__actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .process-iso {
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+
+  .process-iso__intro {
+    margin-bottom: 24px;
+  }
+
+  .process-iso__intro h2 {
+    font-size: 27px;
+  }
+
+  .process-iso__intro p {
+    font-size: 15.5px;
+  }
+
+  .process-photo-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+  }
+
+  .process-iso__active-card {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .process-iso__stage-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .emergency-band__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .emergency-band__actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .feedback-strip > a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .contact-details__phone {
+    font-size: clamp(22px, 6.5vw, 30px);
+    overflow-wrap: anywhere;
+  }
+
+  .enquiry-form__submit-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .enquiry-form__submit-row button {
+    width: 100%;
+  }
+
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-block: 38px 28px;
+  }
+
+  .site-footer__bottom {
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
