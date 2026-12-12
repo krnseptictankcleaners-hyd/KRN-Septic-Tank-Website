@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -242,36 +242,72 @@ export function ReasonsGrid() {
 
 export function ProcessStory() {
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const manualLockUntilRef = useRef(0);
   const [activeStage, setActiveStage] = useState(0);
   const prefersReduced = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ["start 108px", "end end"],
-  });
+  useEffect(() => {
+    let rafId = 0;
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (typeof window !== "undefined" && window.innerWidth <= 960) return;
-    const nextStage = Math.min(processSteps.length - 1, Math.max(0, Math.floor(latest * 5)));
-    setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
-  });
+    const computeStage = () => {
+      rafId = 0;
+      if (Date.now() < manualLockUntilRef.current) return;
+      const el = trackRef.current;
+      if (!el || typeof window === "undefined") return;
+      const rect = el.getBoundingClientRect();
+      if (rect.height === 0 || el.offsetHeight <= 10) return;
+
+      const pinTop = window.innerWidth <= 960 ? 96 : 104;
+      const startLine = pinTop + 120;
+      const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight + startLine);
+      const passed = startLine - rect.top;
+
+      if (passed <= 0) {
+        setActiveStage((prev) => (prev === 0 ? prev : 0));
+        return;
+      }
+
+      const progress = Math.min(0.999, passed / totalScrollable);
+      const nextStage = Math.min(
+        processSteps.length - 1,
+        Math.max(0, Math.floor(progress * processSteps.length)),
+      );
+      setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(computeStage);
+    };
+
+    computeStage();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
 
   const handleStageSelect = (index: number) => {
-    setActiveStage(index);
+    const bounded = Math.min(processSteps.length - 1, Math.max(0, index));
+    manualLockUntilRef.current = Date.now() + 750;
+    setActiveStage(bounded);
     const el = trackRef.current;
     if (!el || typeof window === "undefined") return;
 
-    if (window.innerWidth > 960) {
-      const rect = el.getBoundingClientRect();
-      const docTop = window.scrollY + rect.top;
-      const startScroll = docTop - 108;
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight + 108);
-      const targetProgress = (index + 0.45) / processSteps.length;
-      window.scrollTo({
-        top: Math.max(0, startScroll + scrollable * targetProgress),
-        behavior: prefersReduced ? "auto" : "smooth",
-      });
-    }
+    const pinTop = window.innerWidth <= 960 ? 96 : 104;
+    const startLine = pinTop + 120;
+    const rect = el.getBoundingClientRect();
+    const docTop = window.scrollY + rect.top;
+    const startScroll = docTop - startLine;
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight + startLine);
+    const targetProgress = (bounded + 0.35) / processSteps.length;
+    window.scrollTo({
+      top: Math.max(0, startScroll + scrollable * targetProgress),
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
   };
 
   const active = processSteps[activeStage] ?? processSteps[0]!;
@@ -328,29 +364,26 @@ export function ProcessStory() {
             {/* C + D. Centered Main Visualisation & Active Stage Information */}
             <div className="process-iso__main">
               <div className="process-iso__active-card">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeStage}
-                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <div className="process-iso__active-top">
-                      <span className="process-iso__stage-num">{stageNumber}</span>
-                      <span className="process-iso__stage-pill">Step {stageNumber} of 05</span>
-                    </div>
+                <motion.div
+                  key={activeStage}
+                  initial={prefersReduced ? false : { opacity: 0.7, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="process-iso__active-top">
+                    <span className="process-iso__stage-num">{stageNumber}</span>
+                    <span className="process-iso__stage-pill">Step {stageNumber} of 05</span>
+                  </div>
 
-                    <div className="process-iso__active-heading">
-                      <span className="process-iso__active-icon" aria-hidden="true">
-                        <ActiveIcon />
-                      </span>
-                      <h3>{active.title}</h3>
-                    </div>
+                  <div className="process-iso__active-heading">
+                    <span className="process-iso__active-icon" aria-hidden="true">
+                      <ActiveIcon />
+                    </span>
+                    <h3>{active.title}</h3>
+                  </div>
 
-                    <p className="process-iso__active-desc">{active.description}</p>
-                  </motion.div>
-                </AnimatePresence>
+                  <p className="process-iso__active-desc">{active.description}</p>
+                </motion.div>
 
                 <div className="process-iso__stage-actions">
                   <button
@@ -546,8 +579,7 @@ export function CoveragePanel() {
     {
       area: "Turkayamjal",
       status: "Main Office",
-      detail:
-        "2-20/3, Raghavendra Nagar Colony, Patiguda, Turkayamjal, Telangana 501510.",
+      detail: "2-20/3, Raghavendra Nagar Colony, Patiguda, Turkayamjal, Telangana 501510.",
     },
     {
       area: "Nearby Areas",

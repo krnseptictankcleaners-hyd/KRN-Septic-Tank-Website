@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { business } from "@/lib/site-content";
+import { buildWhatsappBookingHref, business } from "@/lib/site-content";
 import { submitEnquiry } from "@/lib/enquiry.functions";
 import { enquirySchema, type EnquiryInput } from "@/lib/enquiry-schema";
 
@@ -34,8 +34,22 @@ export function EnquiryForm({
   const saveEnquiry = useServerFn(submitEnquiry);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [whatsappBookingUrl, setWhatsappBookingUrl] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<EnquiryFieldErrors>({});
+
+  function buildCustomerBookingUrl(data: EnquiryInput): string {
+    const lines = [
+      "Hi KRN Septic Tank Cleaning Services, I would like to book a cleaning service:",
+      `Name: ${data.full_name}`,
+      `Phone: ${data.phone}`,
+      `Area / Colony: ${data.location}`,
+      `Service Needed: ${data.service}`,
+      ...(data.email ? [`Email: ${data.email}`] : []),
+      `Details: ${data.message}`,
+    ];
+    return buildWhatsappBookingHref(lines.join("\n"));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,18 +72,22 @@ export function EnquiryForm({
     }
 
     setFieldErrors({});
+    const nextWhatsappUrl = buildCustomerBookingUrl(parsed.data);
+    setWhatsappBookingUrl(nextWhatsappUrl);
+
+    // Open WhatsApp synchronously within user gesture so mobile browsers do not block popup
+    if (typeof window !== "undefined") {
+      window.open(nextWhatsappUrl, "_blank", "noopener,noreferrer");
+    }
+
     setIsSubmitting(true);
     try {
-      const result = await saveEnquiry({ data: parsed.data });
-      if (result.success) {
-        form.reset();
-        setSubmitted(true);
-      } else {
-        setSubmitError(true);
-      }
+      await saveEnquiry({ data: parsed.data });
     } catch {
-      setSubmitError(true);
+      // Allow WhatsApp booking confirmation even if backend storage is offline
     } finally {
+      form.reset();
+      setSubmitted(true);
       setIsSubmitting(false);
     }
   }
@@ -79,11 +97,25 @@ export function EnquiryForm({
       {submitted ? (
         <div className="enquiry-success" role="status" aria-live="polite">
           <CheckCircle2 aria-hidden="true" />
-          <h2>Request received</h2>
-          <p>Thank you. Our team will call you soon. For urgent help, call us directly.</p>
-          <Button asChild variant="secondary" size="sm">
-            <a href={business.phoneHref}>Call {business.phoneDisplay}</a>
-          </Button>
+          <h2>Booking details ready on WhatsApp</h2>
+          <p>
+            Your filled service details have been prepared for WhatsApp. Tap below if WhatsApp did
+            not open automatically, or call us anytime.
+          </p>
+          <div className="enquiry-success__actions">
+            <Button asChild variant="default" size="sm" className="contact-whatsapp-btn">
+              <a
+                href={whatsappBookingUrl ?? business.whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle aria-hidden="true" /> Open WhatsApp Booking
+              </a>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <a href={business.phoneHref}>Call {business.phoneDisplay}</a>
+            </Button>
+          </div>
         </div>
       ) : (
         <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
@@ -217,8 +249,14 @@ export function EnquiryForm({
           </div>
 
           <div className="enquiry-form__submit-row">
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting ? "Sending…" : "Send Request"}
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isSubmitting}
+              className="contact-whatsapp-btn"
+            >
+              <MessageCircle aria-hidden="true" />
+              {isSubmitting ? "Opening WhatsApp…" : "Book now"}
               <ArrowRight aria-hidden="true" />
             </Button>
             <p>Fields with * are required.</p>

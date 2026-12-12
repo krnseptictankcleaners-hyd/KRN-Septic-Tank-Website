@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EASE_PREMIUM, MagneticCTA } from "@/components/motion-primitives";
@@ -171,8 +171,12 @@ export function SiteFooter() {
       <div className="site-container site-footer__main">
         <div className="site-footer__brand">
           <Link className="brand-lockup brand-lockup--footer" to="/" aria-label="KRN home">
-            <span className="brand-lockup__mark">KRN</span>
-            <span className="brand-lockup__descriptor">SEPTIC TANK CLEANING</span>
+            <img
+              className="brand-lockup__logo brand-lockup__logo--footer"
+              src={krnLogo}
+              alt={business.name}
+              decoding="async"
+            />
           </Link>
           <p>We clean septic tanks and remove waste safely in Hyderabad and Turkayamjal.</p>
           <Button asChild variant="default" size="sm">
@@ -231,6 +235,50 @@ export function SiteFooter() {
   );
 }
 
+export function FloatingSiteControls() {
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 320);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div className="floating-dock" aria-label="Quick site actions">
+      <AnimatePresence>
+        {showTop ? (
+          <motion.button
+            key="back-to-top"
+            type="button"
+            className="floating-dock__btn floating-dock__btn--top"
+            aria-label="Scroll back to top"
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.9 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            <ArrowUp aria-hidden="true" />
+          </motion.button>
+        ) : null}
+      </AnimatePresence>
+
+      <a
+        href={business.whatsappHref}
+        target="_blank"
+        rel="noreferrer"
+        className="floating-dock__btn floating-dock__btn--whatsapp"
+        aria-label="Chat with KRN on WhatsApp"
+      >
+        <MessageCircle aria-hidden="true" />
+        <span className="floating-dock__label">WhatsApp</span>
+      </a>
+    </div>
+  );
+}
+
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <>
@@ -240,6 +288,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <SiteHeader />
       {children}
       <SiteFooter />
+      <FloatingSiteControls />
     </>
   );
 }

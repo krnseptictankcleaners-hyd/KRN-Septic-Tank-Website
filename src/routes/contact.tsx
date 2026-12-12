@@ -86,7 +86,7 @@ function ContactPage() {
                   {business.phoneDisplay}
                 </span>
               </a>
-              <Button asChild variant="secondary" size="lg">
+              <Button asChild variant="default" size="lg" className="contact-whatsapp-btn">
                 <a href={business.whatsappHref} target="_blank" rel="noreferrer">
                   <MessageCircle aria-hidden="true" /> WhatsApp Us
                 </a>

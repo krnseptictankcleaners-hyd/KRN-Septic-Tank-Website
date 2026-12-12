@@ -51,10 +51,10 @@ export function Reveal({
     <motion.div
       id={id}
       className={className}
-      initial={{ opacity: 0.01, y: Math.min(y, 16) }}
+      initial={{ opacity: 1, y: Math.min(y, 12) }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.5, delay, ease: EASE_PREMIUM }}
+      transition={{ duration: 0.45, delay, ease: EASE_PREMIUM }}
     >
       {children}
     </motion.div>
